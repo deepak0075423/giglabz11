@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giglabz 11 - Fantasy Sports</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Auth Pages -->
+  <div id="auth-page" class="page">
+    <div class="auth-container">
+      <div class="auth-brand">
+        <div class="brand-logo">⚡</div>
+        <h1>Giglabz 11</h1>
+        <p>Play Fantasy Sports. Win Coins.</p>
+      </div>
+
+      <div id="login-form" class="auth-form">
+        <h2>Login</h2>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="login-email" placeholder="Enter your email" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="Enter your password" />
+        </div>
+        <button class="btn btn-primary btn-full" onclick="handleLogin()">Login</button>
+        <p class="auth-switch">Don't have an account? <span onclick="showRegister()">Register</span></p>
+      </div>
+
+      <div id="register-form" class="auth-form hidden">
+        <h2>Create Account</h2>
+        <p class="signup-bonus">🎁 Get <strong>1000 coins</strong> on signup!</p>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="reg-username" placeholder="Choose a username" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="reg-email" placeholder="Enter your email" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="reg-password" placeholder="Create a password" />
+        </div>
+        <button class="btn btn-primary btn-full" onclick="handleRegister()">Create Account</button>
+        <p class="auth-switch">Already have an account? <span onclick="showLogin()">Login</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app-page" class="page hidden">
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="nav-brand" onclick="showMatches()">⚡ Giglabz 11</div>
+      <div class="nav-links">
+        <button class="nav-btn active" id="nav-matches" onclick="showMatches()">Matches</button>
+        <button class="nav-btn" id="nav-myteams" onclick="showMyTeams()">My Teams</button>
+        <button class="nav-btn" id="nav-leaderboard" onclick="showGlobalLeaderboard()">Leaders</button>
+        <button class="nav-btn" id="nav-wallet" onclick="showWallet()">Wallet</button>
+      </div>
+      <div class="nav-user">
+        <div class="coin-badge">🪙 <span id="nav-coins">0</span></div>
+        <div class="user-avatar" id="nav-username">User</div>
+        <button class="btn btn-sm btn-outline" onclick="logout()">Logout</button>
+      </div>
+    </nav>
+
+    <!-- Content Area -->
+    <main class="main-content">
+
+      <!-- Matches View -->
+      <div id="view-matches" class="view">
+        <div class="view-header">
+          <h2>Upcoming Matches</h2>
+          <div class="filter-tabs">
+            <button class="tab active" onclick="filterMatches('all', this)">All</button>
+            <button class="tab" onclick="filterMatches('cricket', this)">Cricket 🏏</button>
+            <button class="tab" onclick="filterMatches('football', this)">Football ⚽</button>
+          </div>
+        </div>
+        <div id="matches-list" class="matches-grid">
+          <div class="loading">Loading matches...</div>
+        </div>
+      </div>
+
+      <!-- Match Detail / Contests View -->
+      <div id="view-contests" class="view hidden">
+        <button class="back-btn" onclick="showMatches()">← Back to Matches</button>
+        <div id="match-detail-header"></div>
+        <h3 class="section-title">Contests</h3>
+        <div id="contests-list" class="contests-grid"></div>
+      </div>
+
+      <!-- Team Builder View -->
+      <div id="view-team-builder" class="view hidden">
+        <button class="back-btn" id="back-to-contests" onclick="goBackToContests()">← Back to Contests</button>
+        <div id="builder-header"></div>
+
+        <div class="builder-layout">
+          <!-- Players Panel -->
+          <div class="players-panel">
+            <div class="role-tabs" id="role-tabs"></div>
+            <div class="credit-info">
+              <div class="credit-bar-container">
+                <div class="credit-bar">
+                  <div class="credit-fill" id="credit-fill"></div>
+                </div>
+              </div>
+              <div class="credit-stats">
+                <span>Credits: <strong id="credits-used">0</strong> / <strong id="credits-limit">100</strong></span>
+                <span>Players: <strong id="players-selected">0</strong> / <strong id="players-needed">11</strong></span>
+              </div>
+            </div>
+            <div id="players-list" class="players-list"></div>
+          </div>
+
+          <!-- Selected Team Panel -->
+          <div class="team-panel">
+            <h3>Your Team</h3>
+            <div id="selected-players" class="selected-players"></div>
+            <div class="team-actions" id="team-actions">
+              <p class="hint">Select 11 players to continue</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Captain Selection View -->
+      <div id="view-captain" class="view hidden">
+        <button class="back-btn" onclick="backToTeamBuilder()">← Edit Team</button>
+        <h2>Choose Captain & Vice Captain</h2>
+        <p class="subtitle">Captain gets 2x points · Vice Captain gets 1.5x points</p>
+        <div id="captain-players-list" class="captain-grid"></div>
+        <div class="captain-selection-info">
+          <div class="selection-box" id="captain-display">
+            <div class="selection-label">C - Captain (2x)</div>
+            <div id="captain-name">Not selected</div>
+          </div>
+          <div class="selection-box" id="vc-display">
+            <div class="selection-label">VC - Vice Captain (1.5x)</div>
+            <div id="vc-name">Not selected</div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" id="join-btn" onclick="submitTeam()" disabled>Join Contest</button>
+      </div>
+
+      <!-- My Teams View -->
+      <div id="view-my-teams" class="view hidden">
+        <div class="view-header">
+          <h2>My Teams</h2>
+        </div>
+        <div id="my-teams-list" class="teams-grid">
+          <div class="loading">Loading your teams...</div>
+        </div>
+      </div>
+
+      <!-- Team Detail View -->
+      <div id="view-team-detail" class="view hidden">
+        <button class="back-btn" onclick="showMyTeams()">← Back to My Teams</button>
+        <div id="team-detail-content"></div>
+      </div>
+
+      <!-- Contest Leaderboard View -->
+      <div id="view-leaderboard" class="view hidden">
+        <button class="back-btn" id="back-from-leaderboard" onclick="showMyTeams()">← Back</button>
+        <h2>Leaderboard</h2>
+        <div id="leaderboard-list"></div>
+      </div>
+
+      <!-- Global Leaderboard View -->
+      <div id="view-global-leaderboard" class="view hidden">
+        <div class="view-header">
+          <h2>🏆 Top Players</h2>
+        </div>
+        <div id="global-leaderboard-list"></div>
+      </div>
+
+      <!-- Wallet View -->
+      <div id="view-wallet" class="view hidden">
+        <div class="view-header">
+          <h2>🪙 My Wallet</h2>
+        </div>
+        <div id="wallet-summary" class="wallet-summary"></div>
+        <h3 class="section-title">Transaction History</h3>
+        <div id="transactions-list" class="transactions-list"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
